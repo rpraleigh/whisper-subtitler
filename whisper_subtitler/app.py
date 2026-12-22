@@ -23,6 +23,17 @@ LANGUAGE_OPTIONS = [
 ]
 
 
+def extend_short_cues(result, min_dur):
+  """Hold short cues on screen for min_dur seconds without overlapping the next."""
+  segments = result.segments
+  for i, segment in enumerate(segments):
+    new_end = segment.start + min_dur
+    if i + 1 < len(segments):
+      new_end = min(new_end, segments[i + 1].start)
+    if new_end > segment.end:
+      segment.end = new_end
+
+
 class SubtitleApp:
 
   def __init__(self, root):
@@ -281,7 +292,7 @@ class SubtitleApp:
 
       # Enforce minimum readable on-screen time for short cues
       if min_dur > 0:
-        result.adjust_by_minimum_duration(min_dur)
+        extend_short_cues(result, min_dur)
 
       # File output naming
       base_path = os.path.splitext(input_file)[0]
