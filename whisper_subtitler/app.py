@@ -128,7 +128,7 @@ class SubtitleApp:
     )
     words_spin.pack(side="left")
 
-    # Minimum Cue Duration (Pacing)
+    # Minimum Cue Duration
     dur_row = tk.Frame(settings_frame)
     dur_row.pack(fill="x", padx=10, pady=3)
     tk.Label(
@@ -231,6 +231,7 @@ class SubtitleApp:
     t.start()
 
   def _process_transcription(self, input_file):
+    result = None
     try:
       model_name = self.model_var.get()
       max_words = self.max_words_var.get()
@@ -247,10 +248,10 @@ class SubtitleApp:
       lang_code = dict(LANGUAGE_OPTIONS).get(selected_label, "auto")
       language = None if lang_code == "auto" else lang_code
 
-      # Load model (CUDA enabled automatically if PyTorch detects GPU)
+      # Load model (CUDA enabled automatically if torch detects GPU)
       model = stable_whisper.load_model(model_name)
 
-      # Transcription options tailored to eliminate noise-induced hallucinations
+      # Build standard kwargs
       transcribe_kwargs = {
           "task": task,
           "condition_on_previous_text": condition_prev,
@@ -259,12 +260,18 @@ class SubtitleApp:
       }
       if language:
         transcribe_kwargs["language"] = language
-      if use_vad:
-        transcribe_kwargs["vad"] = True
-        transcribe_kwargs["vad_threshold"] = 0.35
-        transcribe_kwargs["vad_onnx"] = True
 
+      # Stable-Whisper modern VAD dictionary format
+      if use_vad:
+        transcribe_kwargs["vad"] = {"onnx": True}
+
+      # Execute transcription
       result = model.transcribe(input_file, **transcribe_kwargs)
+
+      if result is None:
+        raise RuntimeError(
+            "Transcription completed but no output object was generated."
+        )
 
       # Sentence formatting & terminal punctuation handling
       if do_regroup:

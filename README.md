@@ -14,7 +14,7 @@ A lightweight drag-and-drop desktop GUI for transcribing video files (`.mkv`, `.
 - **FFmpeg** available on system `PATH` (e.g., `winget install Gyan.FFmpeg`).
 - **NVIDIA GPU Acceleration (Optional):** Install PyTorch with CUDA:
   ```bash
-  pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+  pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
   ```
 
 ## Installation
